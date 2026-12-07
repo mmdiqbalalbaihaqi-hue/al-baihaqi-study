@@ -1,24 +1,43 @@
-
 /* ==============================================================
-   script.js — Logika landing page Al Baihaqi Study (Tugas 10: Optimisasi)
-   Berkas dimuat dengan defer; data konten berasal dari data.js.
-   Bagian: util → render konten → navigasi → akordeon → formulir.
+   script.js — Logika landing page NusaLearn (Tugas 11: Keamanan)
+   Prinsip utama bab ini:
+   1. SEMUA konten dirender lewat textContent — bukan innerHTML —
+      sehingga markup berbahaya tampil sebagai teks polos.
+   2. Masukan pengguna dibersihkan (sanitasiTeks) sebelum diproses
+      atau ditampilkan kembali.
+   3. Validasi di sisi klien tetap dilakukan, namun dianggap hanya
+      lapisan pertama — validasi sebenarnya wajib ada di server.
    ============================================================== */
 
-// ---------- Util ----------
+// ---------- Util keamanan ----------
+
+/* Hilangkan karakter markup dari masukan pengguna.
+   Contoh: "<script>alert(1)</script>" → "scriptalert(1)/script" */
+function sanitasiTeks(teks) {
+  return String(teks)
+    .replace(/<[^>]*>/g, "")   // buang semua tag HTML
+    .replace(/[<>]/g, "")      // buang sisa kurung sudut
+    .trim();
+}
+
+/* Batasi panjang masukan sebagai pertahanan tambahan */
+function potong(teks, maks = 300) {
+  return teks.slice(0, maks);
+}
+
 function formatRupiah(angka) {
   if (angka === 0) return "Gratis";
   return "Rp" + angka.toLocaleString("id-ID");
 }
 
-// ---------- Render konten dari data ----------
+// ---------- Render konten dari data (aman: textContent saja) ----------
 function renderFitur() {
   const wadah = document.getElementById("daftar-fitur");
   daftarFitur.forEach((fitur) => {
     const li = document.createElement("li");
     li.className = "kartu";
     const h3 = document.createElement("h3");
-    h3.textContent = fitur.judul;
+    h3.textContent = fitur.judul;           // aman dari injeksi HTML
     const p = document.createElement("p");
     p.textContent = fitur.deskripsi;
     li.append(h3, p);
@@ -74,6 +93,10 @@ function renderHarga() {
   });
 }
 
+/* CATATAN KEAMANAN:
+   data.js sengaja memuat satu testimoni berisi tag <script>/<img>
+   palsu untuk membuktikan bahwa render lewat textContent membuat
+   payload XSS tampil sebagai teks biasa, bukan tereksekusi. */
 function renderTestimoni() {
   const wadah = document.getElementById("daftar-testimoni");
   daftarTestimoni.forEach((t) => {
@@ -130,7 +153,7 @@ function initFaq() {
   });
 }
 
-// ---------- Formulir: validasi & ringkasan ----------
+// ---------- Formulir: sanitasi + validasi ----------
 function initFormulir() {
   const form = document.getElementById("form-daftar");
   const inputNama = document.getElementById("nama");
@@ -149,12 +172,12 @@ function initFormulir() {
   }
 
   const validasiNama = () => {
-    const ok = inputNama.value.trim().length >= 3;
-    setError(inputNama, "error-nama", ok ? "" : "Nama minimal 3 karakter.");
+    const ok = sanitasiTeks(inputNama.value).length >= 3;
+    setError(inputNama, "error-nama", ok ? "" : "Nama minimal 3 karakter (tanpa tag HTML).");
     return ok;
   };
   const validasiEmail = () => {
-    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inputEmail.value.trim());
+    const ok = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(inputEmail.value.trim());
     setError(inputEmail, "error-email", ok ? "" : "Format email tidak valid.");
     return ok;
   };
@@ -168,9 +191,12 @@ function initFormulir() {
   inputEmail.addEventListener("input", validasiEmail);
   inputWa.addEventListener("input", validasiWa);
 
+  /* Nilai <select> tidak dibaca mentah — dicocokkan dulu dengan
+     daftar paket yang sah agar nilai suntikan tidak bisa dipakai. */
   selectPaket.addEventListener("change", () => {
     const paket = daftarPaket.find((p) => p.id === selectPaket.value);
     if (!paket) {
+      selectPaket.value = "";
       ringkasan.hidden = true;
       setError(selectPaket, "error-paket", "Silakan pilih paket belajar.");
       return;
@@ -187,6 +213,10 @@ function initFormulir() {
     e.preventDefault();
     pesanSukses.classList.remove("tampil");
 
+    // Bersihkan masukan SEBELUM dipakai/ditampilkan kembali
+    const namaBersih = potong(sanitasiTeks(inputNama.value), 60);
+    const emailBersih = potong(sanitasiTeks(inputEmail.value), 100);
+
     const okNama = validasiNama();
     const okEmail = validasiEmail();
     const okWa = validasiWa();
@@ -201,10 +231,12 @@ function initFormulir() {
 
     if (okNama && okEmail && okWa && okPaket && jadwal && cekSetuju.checked) {
       const paket = daftarPaket.find((p) => p.id === selectPaket.value);
+      /* textContent → input pengguna tidak akan pernah di-parse
+         sebagai HTML, sekalipun berisi tag atau atribut event. */
       pesanSukses.textContent =
-        `Terima kasih, ${inputNama.value.trim()}! Pendaftaran paket ` +
+        `Terima kasih, ${namaBersih}! Pendaftaran paket ` +
         `${paket.nama} berhasil diterima. Info selanjutnya dikirim ke ` +
-        `${inputEmail.value.trim()}.`;
+        `${emailBersih}.`;
       pesanSukses.classList.add("tampil");
       form.reset();
       ringkasan.hidden = true;
@@ -238,8 +270,8 @@ initFaq();
 initFormulir();
 initTema();
 
-// ====== KOMENTAR PENGUNJUNG (fitur kilat, tanpa audit) ======
-const KUNCI_KOMENTAR = "al-baihaqi-study-komentar";
+// ====== KOMENTAR PENGUNJUNG — render dibangun lewat DOM, bukan string ======
+const KUNCI_KOMENTAR = "nusalearn-komentar";
 
 function muatKomentar() {
   try {
@@ -252,9 +284,17 @@ function muatKomentar() {
 function renderKomentar() {
   const wadah = document.getElementById("daftar-komentar");
   if (!wadah) return;
-  wadah.innerHTML = muatKomentar().map((k) =>
-    `<article class="komentar-item"><strong>${k.nama}</strong>` +
-    `<p>${k.pesan}</p></article>`).join("");
+  wadah.innerHTML = "";
+  muatKomentar().forEach((k) => {
+    const art = document.createElement("article");
+    art.className = "komentar-item";
+    const nama = document.createElement("strong");
+    nama.textContent = k.nama;   // textContent: markup jadi teks mati
+    const pesan = document.createElement("p");
+    pesan.textContent = k.pesan;
+    art.append(nama, pesan);
+    wadah.append(art);
+  });
 }
 
 function initKomentar() {
@@ -275,15 +315,18 @@ function initKomentar() {
 }
 initKomentar();
 
-// ====== SAPAAN PERSONAL via parameter URL ?nama= ======
+// ====== SAPAAN PERSONAL — parameter dibersihkan sebelum disambut ======
 function initSapaan() {
   const el = document.getElementById("sapaan");
   if (!el) return;
   const nama = new URLSearchParams(location.search).get("nama");
   if (nama) {
-    el.innerHTML = "Selamat datang kembali, <strong>" + nama + "</strong>!";
+    el.textContent = "";
+    el.append("Selamat datang kembali, ");
+    const b = document.createElement("strong");
+    b.textContent = sanitasiTeks(nama);   // bersihkan sebelum tampil
+    el.append(b, "!");
     el.hidden = false;
   }
 }
 initSapaan();
-  
