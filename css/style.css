@@ -497,3 +497,31 @@ body.tema-gelap .footer-situs {
   background: #020617;
   color: #E2E8F0;
 }
+
+/* ---------- Perbaikan Aksesibilitas Kontras ---------- */
+
+/* Warna biru lebih gelap untuk teks */
+:root {
+  --warna-primer: #1D4ED8;
+}
+
+/* Menjaga keterbacaan pada mode gelap */
+body.tema-gelap {
+  --warna-primer: #93C5FD;
+}
+
+/* Warna teks tombol sekunder */
+.tombol-bayangan {
+  color: #1D4ED8;
+}
+
+/* Warna label dan judul formulir */
+form legend {
+  color: #1D4ED8;
+}
+
+/* Warna tautan */
+a {
+  color: #1D4ED8;
+}
+
