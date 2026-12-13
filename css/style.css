@@ -24,32 +24,36 @@
 /* ---------- Reset & variabel ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
+
 :root {
-  --warna-primer: #c2410c;
-  --warna-primer-gelap: #9a3412;
+  --warna-primer: #3B82F6;
+  --warna-primer-gelap: #1D4ED8;
   --warna-error: #dc2626;
   --warna-sukses: #16a34a;
-  --aksen-lembut: #fff7ed;
-  --teks: #292524;
-  --teks-redup: #57534e;
-  --latar: #ffffff;
+
+  --aksen-lembut: #EFF6FF;
+  --teks: #0F172A;
+  --teks-redup: #475569;
+  --latar: #FFFFFF;
   --latar-header: rgba(255, 255, 255, 0.95);
-  --latar-lembut: #fafaf9;
-  --garis: #e7e5e4;
+  --latar-lembut: #EFF6FF;
+  --garis: #BFDBFE;
+
   --radius: 12px;
-  --bayangan: 0 4px 14px rgba(28, 25, 23, 0.08);
+  --bayangan: 0 4px 14px rgba(37, 99, 235, 0.10);
 }
 
 body.tema-gelap {
-  --aksen-lembut: #292524;
-  --teks: #e7e5e4;
-  --teks-redup: #a8a29e;
-  --latar: #1c1917;
-  --latar-header: rgba(28, 25, 23, 0.95);
-  --latar-lembut: #292524;
-  --garis: #44403c;
+  --aksen-lembut: #1E293B;
+  --teks: #F8FAFC;
+  --teks-redup: #CBD5E1;
+  --latar: #0F172A;
+  --latar-header: rgba(15, 23, 42, 0.96);
+  --latar-lembut: #1E293B;
+  --garis: #334155;
   --bayangan: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
+
 
 html { scroll-behavior: smooth; }
 
@@ -451,4 +455,72 @@ body.tema-gelap .footer-situs { background-color: #0c0a09; }
   padding: 0.9rem 1.1rem;
 }
 .komentar-item p { margin: 0.3rem 0 0; }
+
+/* ---------- Penyegaran desain Blue Gradient ---------- */
+
+.hero {
+  background: linear-gradient(
+    135deg,
+    #60A5FA 0%,
+    #3B82F6 45%,
+    #2563EB 100%
+  );
+  color: #FFFFFF;
+}
+
+.hero h1,
+.hero p,
+.hero .statistik li {
+  color: #FFFFFF;
+}
+
+.hero .statistik strong {
+  color: #FFFFFF;
+}
+
+.tombol-primer {
+  background: linear-gradient(
+    135deg,
+    #60A5FA,
+    #2563EB
+  );
+  color: #FFFFFF;
+}
+
+.tombol-primer:hover {
+  background: #1D4ED8;
+}
+
+.kartu,
+.kartu-harga,
+.kartu-testimoni {
+  box-shadow: var(--bayangan);
+}
+
+.kartu:hover,
+.kartu-harga:hover {
+  border-color: #60A5FA;
+}
+
+.footer-situs {
+  background: #0F172A;
+  color: #E2E8F0;
+}
+
+.footer-situs a:hover {
+  color: #93C5FD;
+}
+
+body.tema-gelap .hero {
+  background: linear-gradient(
+    135deg,
+    #1E40AF,
+    #1E3A8A
+  );
+}
+
+body.tema-gelap .footer-situs {
+  background: #020617;
+}
+
   
