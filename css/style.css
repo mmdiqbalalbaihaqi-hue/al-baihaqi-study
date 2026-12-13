@@ -1,20 +1,3 @@
-   -> css/style.css  (+ <link rel="stylesheet">)
-       <script>  -> js/data.js dan js/script.js (+ src + defer)
-       <svg>     -> assets/logo.svg dan assets/hero.svg (+ <img>)
-     ================================================================ -->
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Al Baihaqi Study — platform belajar pemrograman web berbahasa Indonesia. Kurikulum terstruktur, mentor praktisi, proyek portofolio, dan sertifikat kelulusan.">
-  <title>Al Baihaqi Study — Kuasai Pemrograman Web dari Nol</title>
-
-  <!-- ============================================================
-       CSS INTERNAL (dari css/style.css)
-       Untuk latihan: pindahkan seluruh isi <style> ini ke berkas
-       css/style.css lalu ganti dengan <link rel="stylesheet">.
-       ============================================================ -->
-  <style>
 /* ==============================================================
    style.css — Al Baihaqi Study Landing Page (Tugas 10: Optimisasi)
    Aturan penamaan: kelas memakai kebab-case, blok komentar
@@ -366,15 +349,14 @@ button.tombol { font: inherit; }
 .pesan-sukses.tampil { display: block; }
 
 /* ---------- Kaki ---------- */
-.footer-situs { background-color: #1c1917; color: #d6d3d1; padding: 3rem 0 2rem; }
-body.tema-gelap .footer-situs { background-color: #0c0a09; }
+.footer-situs { background: #0F172A; color: #E2E8F0; padding: 3rem 0 2rem; }
 .footer-kolom { display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 2rem; }
 .footer-situs h3 { color: #fff; font-size: 1rem; }
 .footer-situs ul { list-style: none; padding: 0; margin: 0; }
 .footer-situs li { padding: 0.2rem 0; }
-.footer-situs a { color: #d6d3d1; text-decoration: none; }
-.footer-situs a:hover { color: #fdba74; }
-.hak-cipta { color: #a8a29e; font-size: 0.9rem; margin: 0; }
+.footer-situs a { color: #dbeafe; text-decoration: none; }
+.footer-situs a:hover { color: #93C5FD; }
+.hak-cipta { color: #cbd5e1; font-size: 0.9rem; margin: 0; }
 
 /* ---------- TABLET (≥ 720px) ---------- */
 @media (min-width: 720px) {
@@ -502,14 +484,6 @@ body.tema-gelap .footer-situs { background-color: #0c0a09; }
   border-color: #60A5FA;
 }
 
-.footer-situs {
-  background: #0F172A;
-  color: #E2E8F0;
-}
-
-.footer-situs a:hover {
-  color: #93C5FD;
-}
 
 body.tema-gelap .hero {
   background: linear-gradient(
@@ -521,6 +495,5 @@ body.tema-gelap .hero {
 
 body.tema-gelap .footer-situs {
   background: #020617;
+  color: #E2E8F0;
 }
-
-  
